@@ -1,0 +1,44 @@
+name: Refresh Chelsea calendar
+
+on:
+  schedule:
+    # Every 15 minutes. GitHub cron is UTC and best-effort (can lag a few min).
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate chelsea.ics
+        run: python3 chelsea.py
+
+      - name: Stage site
+        run: |
+          mkdir -p _site
+          cp chelsea.ics _site/chelsea.ics
+          cp index.html _site/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

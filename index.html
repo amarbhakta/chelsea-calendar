@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chelsea FC — Calendar</title>
+<style>
+  :root { color-scheme: light dark; --blue: #034694; }
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1.25rem; }
+  h1 { font-size: 1.6rem; color: var(--blue); }
+  @media (prefers-color-scheme: dark) { h1 { color: #6ea8fe; } }
+  code { background: color-mix(in srgb, currentColor 12%, transparent); padding: .15em .4em; border-radius: .3em; word-break: break-all; }
+  a.btn { display: inline-block; margin: .4rem .4rem .4rem 0; padding: .6rem 1rem; border-radius: .5rem;
+          background: var(--blue); color: #fff; text-decoration: none; font-weight: 600; }
+  ol { padding-left: 1.2rem; }
+  .muted { opacity: .75; font-size: .9rem; }
+  .key { font-size: .95rem; }
+</style>
+</head>
+<body>
+  <h1>🔵 Chelsea FC — Live Calendar</h1>
+  <p>Every competition — Premier League, FA Cup, EFL Cup, Europe — with kickoff
+     times, TV listings, and scores that update automatically after full time.</p>
+
+  <p>
+    <a class="btn" id="sub" href="#">Subscribe (one tap)</a>
+    <a class="btn" style="background:#475569" href="chelsea.ics" download target="_blank" rel="noopener">Download .ics</a>
+  </p>
+
+  <p class="key">🔵 upcoming &nbsp;·&nbsp; 🔴 live &nbsp;·&nbsp; ✅ win &nbsp;·&nbsp; ❌ loss &nbsp;·&nbsp; 🤝 draw</p>
+
+  <h2>Add it manually</h2>
+  <ol>
+    <li><b>Apple Calendar / iPhone:</b> File → New Calendar Subscription, paste the URL.</li>
+    <li><b>Google Calendar:</b> Other calendars → From URL, paste the URL.</li>
+    <li><b>Outlook:</b> Add calendar → Subscribe from web, paste the URL.</li>
+  </ol>
+  <p><code id="url"></code></p>
+  <p class="muted">Times are stored in UTC and display in your local timezone.
+     New rounds (Champions League league phase, FA Cup draws) appear on their own
+     once fixtures are published. Subscribed calendars re-check on their own
+     schedule, so scores appear after their next refresh.</p>
+
+<script>
+  const ics = location.href.replace(/index\.html$/, "").replace(/\/?$/, "/") + "chelsea.ics";
+  document.getElementById("url").textContent = ics;
+  document.getElementById("sub").href = ics.replace(/^https?:/, "webcal:");
+</script>
+</body>
+</html>
