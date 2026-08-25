@@ -244,18 +244,34 @@ def main():
             continue
         found = 0
         for event in data.get("events", []):
-            comp = event["competitions"][0]
-            if not any(c["team"]["id"] == TEAM_ID for c in comp["competitors"]):
-                continue
-            if event["id"] in seen:
-                continue
-            seen.add(event["id"])
+            # ESPN intermittently returns malformed events (missing
+            # "competitions", "competitors" or "team"). One bad event must not
+            # take down the whole run, so everything here is defensive.
             try:
+                comps = event.get("competitions") or []
+                if not comps:
+                    continue
+                competitors = comps[0].get("competitors") or []
+                if not any(
+                    (c.get("team") or {}).get("id") == TEAM_ID for c in competitors
+                ):
+                    continue
+                if event.get("id") in seen:
+                    continue
+                seen.add(event["id"])
                 matches.append(parse_match(event, label))
                 found += 1
             except Exception as e:
-                print(f"warn: parse {event.get('id')} failed: {e}", file=sys.stderr)
+                print(f"warn: event {event.get('id')} skipped: {e}", file=sys.stderr)
         print(f"{label:16s} {found:3d} fixtures")
+
+    # Never publish an empty calendar: subscribers' clients would treat it as
+    # "all fixtures deleted" and wipe the events from their calendar. If a bad
+    # upstream response yields nothing, fail loudly and leave the last good
+    # file in place.
+    if not matches:
+        sys.exit("error: no fixtures parsed - refusing to overwrite "
+                 f"{OUT} with an empty calendar")
 
     matches.sort(key=lambda m: m["start"])
     with open(OUT, "w", encoding="utf-8") as f:
